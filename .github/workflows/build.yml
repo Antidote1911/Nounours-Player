@@ -5,8 +5,6 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
-  release:
-    types: [published]
 
 jobs:
   # ─────────────────────────────────────────────
@@ -40,19 +38,6 @@ jobs:
         run: |
           cmake -B build -S src -DCMAKE_BUILD_TYPE=Release -G Ninja
           cmake --build build -j$(nproc)
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nounours-player-linux-x86_64
-          path: build/nounours-player
-          if-no-files-found: error
-
-      - name: Attach to release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/nounours-player
 
   # ─────────────────────────────────────────────
   # Windows x64  (MSYS2 / MinGW-w64)
@@ -90,30 +75,3 @@ jobs:
         run: |
           cmake -B build -S src -DCMAKE_BUILD_TYPE=Release -G Ninja
           cmake --build build -j$(nproc)
-
-      - name: Deploy — collect DLLs
-        run: |
-          mkdir -p deploy
-          cp build/nounours-player.exe deploy/
-          windeployqt6 --release --no-translations deploy/nounours-player.exe
-          ldd build/nounours-player.exe \
-            | grep '/mingw64/bin' \
-            | awk '{ print $3 }' \
-            | xargs -I{} cp -n {} deploy/
-
-      - name: Package
-        shell: pwsh
-        run: Compress-Archive -Path deploy\* -DestinationPath nounours-player-windows-x64.zip
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nounours-player-windows-x64
-          path: nounours-player-windows-x64.zip
-          if-no-files-found: error
-
-      - name: Attach to release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: nounours-player-windows-x64.zip
