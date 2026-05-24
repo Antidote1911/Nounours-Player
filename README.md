@@ -1,5 +1,7 @@
 # Nounours Player
 
+[Lire en français](README.fr.md)
+
 A free and open-source, cross-platform media player built on [libmpv](https://mpv.io/) and Qt6.
 
 [![Build](https://github.com/Antidote1911/Nounours-Player/actions/workflows/build.yml/badge.svg)](https://github.com/Antidote1911/Nounours-Player/actions/workflows/build.yml)
